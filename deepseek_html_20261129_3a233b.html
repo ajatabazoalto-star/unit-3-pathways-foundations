@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight 17 — Unit 3 · Unusual Places · Forest Aviation</title>
+<style>
+  :root{
+    --forest:#4a5d23; --forest-dark:#2f3d14; --terracotta:#c1502e; --terracotta-dark:#8a3719;
+    --cream:#f5f1e8; --cream-dark:#e8dfc9; --gold:#d4a574; --gold-dark:#a67c4a;
+    --green-ok:#2d6a4f; --red-bad:#9d2b1f; --ink:#2b2b2b; --muted:#7a7566;
+    --card:#fdfcf8; --shadow:0 8px 24px rgba(74,93,35,0.15);
+    --radius:16px;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);}
+  body{min-height:100vh;}
+  header.topbar{background:linear-gradient(135deg,var(--forest-dark) 0%, var(--forest) 100%);color:#fff;padding:16px 18px 12px;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.3);}
+  .topbar-inner{max-width:1150px;margin:0 auto;}
+  .badge{display:inline-block;background:var(--terracotta);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:20px;text-transform:uppercase;margin-bottom:8px;}
+  header.topbar h1{margin:0 0 4px;font-size:clamp(18px,3.6vw,26px);}
+  header.topbar p{margin:0 0 12px;color:#d4c9a8;font-size:13px;}
+  nav.phasenav{display:flex;gap:6px;flex-wrap:wrap;}
+  nav.phasenav button{flex:1 1 100px;background:rgba(255,255,255,0.08);border:1px solid rgba(212,165,116,0.3);color:#e8dfc9;padding:8px 6px;border-radius:10px;font-size:10.5px;font-weight:600;cursor:pointer;transition:.2s;text-align:center;}
+  nav.phasenav button .num{display:block;font-size:9px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:2px;}
+  nav.phasenav button.active{background:var(--terracotta);border-color:var(--terracotta);color:#fff;}
+  nav.phasenav button:hover:not(.active){background:rgba(212,165,116,0.2);}
+  .progress-outer{height:6px;background:rgba(212,165,116,0.25);border-radius:6px;margin-top:10px;overflow:hidden;}
+  .progress-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--terracotta));transition:width .4s ease;}
+  main{max-width:1150px;margin:0 auto;padding:26px 18px 70px;}
+  .phase{display:none;animation:fadeIn .4s ease;}
+  .phase.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .phase-title{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .phase-title .bar{width:5px;height:26px;background:var(--terracotta);border-radius:3px;}
+  .phase-title h2{margin:0;font-size:clamp(19px,3.2vw,25px);color:var(--forest-dark);}
+  .phase-sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;max-width:760px;}
+  .word-dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;max-height:200px;overflow-y:auto;padding:4px;}
+  .word-dot{width:32px;height:32px;border-radius:50%;background:var(--cream-dark);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;cursor:pointer;border:2px solid transparent;flex-shrink:0;}
+  .word-dot.active{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+  .word-dot.done{background:var(--green-ok);color:#fff;}
+  .word-dot.failed{background:var(--red-bad);color:#fff;}
+  .stepper-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:680px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .step-tags{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;justify-content:center;}
+  .step-tag{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--cream);color:var(--muted);}
+  .step-tag.on{background:var(--forest);color:#fff;}
+  .stepper-image{width:260px;height:260px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#f0ebe0,#e8dfc9);border-radius:20px;margin-bottom:18px;overflow:hidden;box-shadow:0 4px 12px rgba(74,93,35,0.12);border:1px solid var(--cream-dark);}
+  .stepper-image svg{width:100%;height:100%;}
+  .stepper-text{font-size:clamp(16px,3vw,24px);font-weight:800;color:var(--forest-dark);margin-bottom:6px;min-height:36px;}
+  .stepper-hint{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;}
+  .stepper-controls{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap;justify-content:center;}
+  .stepper-controls .speak-btn{width:48px;height:48px;font-size:20px;}
+  .nav-btn{background:var(--forest);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;transition:.15s;}
+  .nav-btn:hover{background:var(--terracotta);}
+  .nav-btn.ghost{background:var(--cream);color:var(--forest-dark);}
+  .nav-btn.ghost:hover{background:var(--cream-dark);}
+  .nav-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .speak-btn{background:var(--terracotta);border:none;color:#fff;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;flex-shrink:0;transition:.15s;}
+  .speak-btn:hover{background:var(--forest);}
+  .speak-btn.small{width:30px;height:30px;font-size:13px;}
+  .speak-btn.big{width:56px;height:56px;font-size:24px;}
+  .mic-btn{width:56px;height:56px;border-radius:50%;background:var(--terracotta);color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 6px 18px rgba(193,80,46,.35);transition:.15s;}
+  .mic-btn:hover{transform:scale(1.06);}
+  .mic-btn.listening{animation:pulseMic 1s infinite;background:var(--terracotta-dark);}
+  .mic-btn.small{width:44px;height:44px;font-size:18px;box-shadow:0 4px 12px rgba(193,80,46,.3);}
+  @keyframes pulseMic{0%{box-shadow:0 0 0 0 rgba(193,80,46,.6);}70%{box-shadow:0 0 0 20px rgba(193,80,46,0);}100%{box-shadow:0 0 0 0 rgba(193,80,46,0);}}
+  .sp-transcript{min-height:24px;font-size:13px;color:var(--muted);font-style:italic;margin:8px 0;}
+  .sp-feedback{font-weight:800;font-size:14px;min-height:22px;}
+  .sp-feedback.ok{color:var(--green-ok);}
+  .sp-feedback.bad{color:var(--red-bad);}
+  .listen-click-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px;text-align:center;max-width:1000px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .lc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+  .lc-round{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.5px;}
+  .lc-score-box{display:flex;gap:16px;align-items:center;background:var(--cream);padding:8px 18px;border-radius:20px;}
+  .lc-score-box span{font-weight:800;}
+  .lc-score-box .good{color:var(--green-ok);}
+  .lc-score-box .bad{color:var(--red-bad);}
+  .lc-big-speak{width:90px;height:90px;border-radius:50%;background:var(--forest);color:#fff;border:none;font-size:38px;cursor:pointer;box-shadow:0 8px 22px rgba(74,93,35,.35);transition:.15s;margin:10px 0 12px;}
+  .lc-big-speak:hover{transform:scale(1.08);background:var(--terracotta);}
+  .lc-big-speak.pulsing{animation:pulse 1s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(193,80,46,.5);}70%{box-shadow:0 0 0 18px rgba(193,80,46,0);}100%{box-shadow:0 0 0 0 rgba(193,80,46,0);}}
+  .lc-instruction{font-size:15px;color:var(--forest-dark);font-weight:700;margin-bottom:8px;}
+  .lc-subinstruction{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:22px;}
+  .lc-images{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px;}
+  .lc-img-card{background:#faf7f0;border:3px solid var(--cream-dark);border-radius:16px;padding:6px;cursor:pointer;transition:.15s;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+  .lc-img-card svg{width:100%;height:100%;}
+  .lc-img-card:hover{border-color:var(--terracotta);transform:scale(1.03);}
+  .lc-img-card.correct{border-color:var(--green-ok);background:#e8f5ee;animation:pop .4s ease;box-shadow:0 0 0 4px rgba(45,106,79,.25);}
+  .lc-img-card.wrong{border-color:var(--red-bad);background:#f8e5e0;animation:shake .4s ease;}
+  @keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+  .lc-feedback{margin-top:20px;font-weight:800;font-size:15px;min-height:26px;}
+  .lc-feedback.ok{color:var(--green-ok);}
+  .lc-feedback.bad{color:var(--red-bad);}
+  .lc-complete{text-align:center;padding:30px 20px;}
+  .lc-complete h3{font-size:24px;margin:0 0 10px;}
+  .lc-complete .score-big{font-size:52px;font-weight:900;color:var(--terracotta);margin:10px 0;}
+  .lc-complete .score-sub{color:var(--muted);font-size:14px;margin-bottom:20px;}
+  .lc-complete.pass h3{color:var(--green-ok);}
+  .lc-complete.fail h3{color:var(--red-bad);}
+  .fb-progress{height:10px;background:var(--cream-dark);border-radius:8px;overflow:hidden;margin-bottom:22px;}
+  .fb-progress-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--green-ok));transition:.4s;}
+  .fb-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;max-width:780px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .fb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:6px;}
+  .fb-num{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;}
+  .fb-score{font-size:13px;font-weight:800;color:var(--green-ok);}
+  .fb-sentence{font-size:16px;font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:18px;}
+  .fb-sentence .gap{display:inline-block;min-width:100px;border-bottom:3px solid var(--gold);text-align:center;color:var(--gold-dark);}
+  .fb-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+  .fb-choice{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:12px;padding:12px;font-weight:700;font-size:13px;cursor:pointer;text-align:center;transition:.15s;}
+  .fb-choice:hover{border-color:var(--terracotta);}
+  .fb-choice.correct{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;animation:pop .3s ease;}
+  .fb-choice.wrong{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .fb-feedback{margin-top:16px;font-weight:700;font-size:14px;min-height:20px;}
+  .fb-feedback.ok{color:var(--green-ok);}
+  .fb-feedback.bad{color:var(--red-bad);}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;}
+  .match-item{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:12px;padding:14px 12px;cursor:pointer;transition:.15s;font-weight:600;font-size:13px;text-align:center;min-height:50px;display:flex;align-items:center;justify-content:center;line-height:1.35;}
+  .match-item:hover{border-color:var(--terracotta);}
+  .match-item.selected{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+  .match-item.matched{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;cursor:default;}
+  .match-item.wrong-match{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .match-item .m-icon{font-size:16px;margin-right:6px;flex-shrink:0;}
+  .match-item.def-item{font-size:12px;font-weight:500;text-align:left;justify-content:flex-start;}
+  .match-pair-status{font-weight:700;font-size:14px;min-height:24px;margin-top:12px;}
+  .listen-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 22px;text-align:center;max-width:820px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .listen-count{color:var(--muted);font-size:13px;margin-bottom:6px;font-weight:600;}
+  .context-card{background:var(--cream);border-left:4px solid var(--terracotta);border-radius:8px;padding:12px 16px;margin-bottom:18px;text-align:left;font-size:13px;color:var(--forest-dark);font-weight:600;}
+  .context-card strong{color:var(--terracotta-dark);display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
+  .big-speak{width:90px;height:90px;border-radius:50%;background:var(--forest);color:#fff;border:none;font-size:36px;cursor:pointer;box-shadow:0 6px 18px rgba(74,93,35,.35);transition:.15s;margin:6px 0 18px;}
+  .big-speak:hover{transform:scale(1.06);background:var(--terracotta);}
+  .big-speak.pulsing{animation:pulse 1s infinite;}
+  .listen-question{background:var(--cream);border-radius:12px;padding:16px 20px;margin:0 auto 18px;max-width:640px;font-size:16px;font-weight:800;color:var(--forest-dark);text-align:center;line-height:1.4;}
+  .listen-question .q-tag{display:block;font-size:10.5px;color:var(--terracotta-dark);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:800;}
+  .listen-options{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px;}
+  .listen-opt{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:14px;padding:14px 18px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;text-align:left;line-height:1.4;}
+  .listen-opt:hover{border-color:var(--terracotta);background:#f5ede0;}
+  .listen-opt .lo-letter{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;background:var(--forest);color:#fff;border-radius:50%;font-weight:800;font-size:13px;flex-shrink:0;}
+  .listen-opt.correct{background:#e8f5ee;border-color:var(--green-ok);animation:pop .3s ease;}
+  .listen-opt.correct .lo-letter{background:var(--green-ok);}
+  .listen-opt.wrong{background:#f8e5e0;border-color:var(--red-bad);animation:shake .3s ease;}
+  .listen-opt.wrong .lo-letter{background:var(--red-bad);}
+  .listen-footer{margin-top:22px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+  .score-pill{display:inline-flex;gap:10px;align-items:center;background:var(--cream);padding:8px 18px;border-radius:20px;font-weight:700;font-size:13px;color:var(--forest-dark);}
+  .sp-wrap{max-width:780px;margin:0 auto;}
+  .sp-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;text-align:center;border:1px solid var(--cream-dark);}
+  .sp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;}
+  .sp-num{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;}
+  .sp-score{font-size:13px;font-weight:800;color:var(--green-ok);}
+  .sp-target{font-size:clamp(15px,2.5vw,20px);font-weight:800;color:var(--forest-dark);margin:14px 0 6px;line-height:1.5;}
+  .sp-hint{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .sp-controls{display:flex;justify-content:center;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+  .sp-next{margin-top:16px;background:var(--forest);color:#fff;border:none;padding:11px 22px;border-radius:10px;font-weight:700;cursor:pointer;display:none;}
+  .sp-next.show{display:inline-block;}
+  .sp-unsupported{background:#fff6e6;color:#8a6300;border-radius:12px;padding:14px;font-size:13px;font-weight:600;margin-top:10px;}
+  .read-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 26px;max-width:820px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .read-passage{background:var(--cream);border-left:5px solid var(--terracotta);border-radius:10px;padding:20px 22px;margin-bottom:24px;font-size:15px;line-height:1.65;color:var(--ink);}
+  .read-q{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--cream-dark);}
+  .read-q:last-of-type{border-bottom:none;}
+  .read-q-text{font-weight:800;font-size:15px;color:var(--forest-dark);margin-bottom:12px;line-height:1.4;}
+  .read-opts{display:grid;gap:8px;}
+  .read-opt{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:10px;padding:11px 14px;cursor:pointer;font-size:13.5px;font-weight:600;transition:.15s;}
+  .read-opt:hover{border-color:var(--terracotta);background:#f5ede0;}
+  .read-opt.correct{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;}
+  .read-opt.wrong{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .read-opt.disabled{pointer-events:none;opacity:0.85;}
+  .read-score-bar{background:var(--cream);padding:12px 18px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--forest-dark);margin-bottom:20px;flex-wrap:wrap;gap:8px;}
+  .read-score-bar .good{color:var(--green-ok);}
+  .read-score-bar .bad{color:var(--red-bad);}
+  .final-wrap{max-width:750px;margin:0 auto;text-align:center;}
+  .final-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:36px 24px;border:1px solid var(--cream-dark);}
+  .final-card h3{font-size:24px;color:var(--forest-dark);margin:0 0 4px;}
+  .final-score-big{font-size:64px;font-weight:900;color:var(--terracotta);margin-bottom:4px;}
+  .final-score-sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
+  .final-breakdown{display:flex;flex-direction:column;gap:12px;text-align:left;margin-bottom:20px;}
+  .fb-row{display:flex;align-items:center;gap:12px;}
+  .fb-row .fb-label{width:150px;font-size:13px;font-weight:700;color:var(--ink);flex-shrink:0;}
+  .fb-row .fb-bar-outer{flex:1;height:10px;background:var(--cream-dark);border-radius:6px;overflow:hidden;}
+  .fb-row .fb-bar-inner{height:100%;background:linear-gradient(90deg,var(--gold),var(--green-ok));border-radius:6px;}
+  .fb-row .fb-val{width:52px;text-align:right;font-size:12.5px;font-weight:800;color:var(--muted);}
+  .final-message{background:var(--cream);border-left:5px solid var(--terracotta);border-radius:10px;padding:16px;margin:20px 0;text-align:left;font-size:14px;color:var(--forest-dark);font-weight:600;}
+  .final-message.pass{background:#e8f5ee;border-color:var(--green-ok);}
+  .final-message.fail{background:#f8e5e0;border-color:var(--red-bad);}
+  .failed-words{background:#f8e5e0;border-radius:12px;padding:18px;margin:16px 0;text-align:left;}
+  .failed-words h4{color:var(--red-bad);margin:0 0 8px;font-size:16px;}
+  .failed-words .fw-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e8c5bd;font-size:14px;flex-wrap:wrap;gap:6px;}
+  .failed-words .fw-item:last-child{border-bottom:none;}
+  .fw-item .fw-word{font-weight:700;color:var(--forest-dark);}
+  .fw-item .fw-context{color:var(--muted);font-size:13px;flex:1;text-align:left;padding:0 10px;}
+  .restart-btn{background:var(--gold);border:none;color:var(--forest-dark);padding:13px 28px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14.5px;margin-top:10px;}
+  .restart-btn.secondary{background:var(--forest);color:#fff;margin-left:10px;}
+  footer.bottom{text-align:center;color:var(--muted);font-size:12px;padding:20px;}
+  footer.bottom span{color:var(--terracotta);font-weight:700;}
+  @media(max-width:700px){
+    .lc-images{grid-template-columns:repeat(2,1fr);}
+    .match-grid{grid-template-columns:1fr;}
+    nav.phasenav{gap:5px;}
+    nav.phasenav button{font-size:9.5px;padding:7px 4px;}
+    .fb-choices{grid-template-columns:1fr 1fr;}
+    .listen-options{grid-template-columns:1fr;}
+    .final-breakdown .fb-row{flex-wrap:wrap;}
+    .fb-row .fb-label{width:100%;}
+    .failed-words .fw-item{flex-direction:column;align-items:flex-start;}
+    .fw-item .fw-context{padding:0;}
+    .word-dots{max-height:150px;}
+    .stepper-image{width:200px;height:200px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="badge">Unit 3 · Unusual Places · Geography &amp; Tourism</span>
+    <h1>Unit 3 — Unusual Places</h1>
+    <p>Destination · Landscape · Culture · Minimum 80% to pass</p>
+    <nav class="phasenav" id="phaseNav">
+      <button class="phase-btn active" data-phase="1"><span class="num">SECTION 1</span>Core Words</button>
+      <button class="phase-btn" data-phase="2"><span class="num">SECTION 2</span>Match</button>
+      <button class="phase-btn" data-phase="3"><span class="num">SECTION 3</span>Listen &amp; Click</button>
+      <button class="phase-btn" data-phase="4"><span class="num">SECTION 4</span>Listen &amp; Answer</button>
+      <button class="phase-btn" data-phase="5"><span class="num">SECTION 5</span>Fill Blank</button>
+      <button class="phase-btn" data-phase="6"><span class="num">SECTION 6</span>Speak</button>
+      <button class="phase-btn" data-phase="7"><span class="num">SECTION 7</span>Reading</button>
+      <button class="phase-btn" data-phase="8"><span class="num">SECTION 8</span>Final Note</button>
+    </nav>
+    <div class="progress-outer"><div class="progress-inner" id="topProgress"></div></div>
+  </div>
+</header>
+
+<main>
+  <section class="phase active" id="phase1">
+    <div class="phase-title"><span class="bar"></span><h2>Core Words — Unusual Places &amp; Tourism</h2></div>
+    <p class="phase-sub">20 words with SVGs: tourism destinations, landscapes, culture and unique places. English only.</p>
+    <div class="word-dots" id="wordDots"></div>
+    <div class="stepper-card">
+      <div class="step-tags">
+        <div class="step-tag" id="tag1">1 · Word</div>
+        <div class="step-tag" id="tag2">2 · Structure</div>
+        <div class="step-tag" id="tag3">3 · Sentence</div>
+      </div>
+      <div class="stepper-image" id="stepImage"></div>
+      <div class="stepper-hint" id="stepHint">STEP 1 — LEARN THE WORD</div>
+      <div class="stepper-text" id="stepText"></div>
+      <div class="stepper-controls">
+        <button class="nav-btn ghost" id="prevStepBtn">← Back</button>
+        <button class="speak-btn" id="stepSpeakBtn">🔊</button>
+        <button class="mic-btn small" id="stepMicBtn">🎙️</button>
+        <button class="nav-btn" id="nextStepBtn">Next →</button>
+      </div>
+      <div class="sp-transcript" id="stepTranscript">&nbsp;</div>
+      <div class="sp-feedback" id="stepFeedback">&nbsp;</div>
+      <div style="margin-top:14px;font-size:13px;font-weight:600;color:var(--muted);">
+        ✅ Correct: <span id="wordCorrect">0</span> &nbsp;|&nbsp; ❌ Mistakes: <span id="wordWrong">0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase2">
+    <div class="phase-title"><span class="bar"></span><h2>Match the Pair — Word ↔ Definition</h2></div>
+    <p class="phase-sub">Match each tourism/geography term with its English definition.</p>
+    <div class="fb-progress"><div class="fb-progress-inner" id="matchProgress"></div></div>
+    <div id="matchArea"></div>
+  </section>
+
+  <section class="phase" id="phase3">
+    <div class="phase-title"><span class="bar"></span><h2>Listen &amp; Click — Advanced</h2></div>
+    <p class="phase-sub">Listen and click the correct image. 6 options with similar distractors. 80% required.</p>
+    <div class="listen-click-panel" id="listenClickPanel"></div>
+  </section>
+
+  <section class="phase" id="phase4">
+    <div class="phase-title"><span class="bar"></span><h2>Listen &amp; Answer — Tourism Style</h2></div>
+    <p class="phase-sub">Listen to the statement. Then read the question and choose the correct answer. 4 options per question (randomized). 80% required.</p>
+    <div class="listen-panel">
+      <div class="listen-count" id="listenCount">Round 1 of 10</div>
+      <div class="context-card" id="listenContext"></div>
+      <button class="big-speak pulsing" id="bigSpeakBtn">🔊</button>
+      <div class="listen-question" id="listenQuestion"></div>
+      <div class="listen-options" id="listenOptions"></div>
+      <div class="listen-footer">
+        <div class="score-pill">✅ Correct: <span id="listenCorrect">0</span> &nbsp;|&nbsp; ❌ Mistakes: <span id="listenWrong">0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase5">
+    <div class="phase-title"><span class="bar"></span><h2>Fill the Blank — Reading Only</h2></div>
+    <p class="phase-sub">Read each sentence and choose the correct word. No audio — reading comprehension only. Options randomized.</p>
+    <div class="fb-wrap">
+      <div class="fb-progress"><div class="fb-progress-inner" id="fbProgress"></div></div>
+      <div id="fbArea"></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase6">
+    <div class="phase-title"><span class="bar"></span><h2>Speech Practice — Pronunciation</h2></div>
+    <p class="phase-sub">Practice pronunciation of each sentence. Speak clearly.</p>
+    <div class="sp-wrap" id="spArea"></div>
+  </section>
+
+  <section class="phase" id="phase7">
+    <div class="phase-title"><span class="bar"></span><h2>Reading Comprehension</h2></div>
+    <p class="phase-sub">Read the passage and answer the questions. 80% required to pass.</p>
+    <div class="read-panel" id="readPanel"></div>
+  </section>
+
+  <section class="phase" id="phase8">
+    <div class="phase-title"><span class="bar"></span><h2>Final Note — Final Score</h2></div>
+    <p class="phase-sub">Your final score for Unit 3. Minimum 80% to pass.</p>
+    <div class="final-wrap" id="finalArea"></div>
+  </section>
+</main>
+
+<footer class="bottom">🌍 Unit 3 · <span>Unusual Places</span></footer>
+
+<script>
+// ============================================================
+// SVG ICONS — Tourism & Geography
+// ============================================================
+const SVG_ICONS = {
+  destination: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d4e4f0"/><stop offset="100%" stop-color="#f0ebe0"/></linearGradient></defs><rect width="200" height="200" fill="url(#skyD)"/><path d="M 60 40 Q 40 60 40 90 Q 40 140 100 170 Q 160 140 160 90 Q 160 60 140 40 Q 120 25 100 25 Q 80 25 60 40 Z" fill="#c1502e" stroke="#8a3719" stroke-width="2"/><circle cx="100" cy="85" r="20" fill="#f5f1e8" stroke="#8a3719" stroke-width="2"/><circle cx="100" cy="85" r="10" fill="#c1502e"/><path d="M 100 105 L 100 150" stroke="#8a3719" stroke-width="2" stroke-dasharray="4 3"/></svg>`,
+  attraction: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#f0ebe0"/><rect x="40" y="120" width="120" height="60" fill="#a8a498" stroke="#4a5d23" stroke-width="2"/><rect x="60" y="80" width="80" height="40" fill="#d4a574" stroke="#4a5d23" stroke-width="2"/><circle cx="100" cy="50" r="25" fill="#c1502e" stroke="#8a3719" stroke-width="2"/><path d="M 85 50 L 115 50 M 100 35 L 100 65" stroke="#f5f1e8" stroke-width="3"/></svg>`,
+  landmark: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><rect x="30" y="140" width="140" height="20" fill="#7a7566"/><rect x="50" y="60" width="20" height="80" fill="#e8e4d8" stroke="#4a5d23" stroke-width="1.5"/><rect x="90" y="40" width="20" height="100" fill="#e8e4d8" stroke="#4a5d23" stroke-width="1.5"/><rect x="130" y="60" width="20" height="80" fill="#e8e4d8" stroke="#4a5d23" stroke-width="1.5"/><path d="M 40 60 L 100 30 L 160 60" fill="#c1502e" stroke="#8a3719" stroke-width="2"/></svg>`,
+  souvenir: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#f0ebe0"/><rect x="50" y="80" width="100" height="80" rx="8" fill="#c1502e" stroke="#8a3719" stroke-width="2"/><path d="M 50 80 L 150 80 L 100 50 Z" fill="#d4a574" stroke="#8a3719" stroke-width="2"/><path d="M 75 120 L 125 120 M 100 100 L 100 140" stroke="#f5f1e8" stroke-width="3"/><circle cx="100" cy="120" r="12" fill="#f5f1e8" opacity="0.3"/></svg>`,
+  accommodation: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><rect x="30" y="60" width="140" height="120" fill="#e8e4d8" stroke="#4a5d23" stroke-width="2"/><rect x="45" y="80" width="30" height="25" fill="#87b8d4" stroke="#4a5d23" stroke-width="1.5"/><rect x="85" y="80" width="30" height="25" fill="#87b8d4" stroke="#4a5d23" stroke-width="1.5"/><rect x="125" y="80" width="30" height="25" fill="#87b8d4" stroke="#4a5d23" stroke-width="1.5"/><rect x="45" y="120" width="30" height="25" fill="#87b8d4" stroke="#4a5d23" stroke-width="1.5"/><rect x="85" y="120" width="30" height="25" fill="#87b8d4" stroke="#4a5d23" stroke-width="1.5"/><rect x="125" y="120" width="30" height="25" fill="#87b8d4" stroke="#4a5d23" stroke-width="1.5"/><rect x="80" y="155" width="40" height="25" fill="#4a5d23"/></svg>`,
+  resort: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#87b8d4"/><circle cx="50" cy="40" r="20" fill="#d4a574"/><path d="M 0 140 Q 50 120 100 140 Q 150 160 200 140 L 200 200 L 0 200 Z" fill="#d4a574"/><path d="M 0 160 Q 50 150 100 160 Q 150 170 200 160 L 200 200 L 0 200 Z" fill="#c1502e"/><path d="M 140 60 L 140 140 L 150 140 L 150 60 Z" fill="#4a5d23"/><path d="M 130 60 Q 145 30 160 60 Z" fill="#2d6a4f"/><path d="M 140 140 L 130 160 L 160 160 L 150 140 Z" fill="#4a5d23"/></svg>`,
+  sightseeing: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#f0ebe0"/><circle cx="70" cy="100" r="30" fill="#d4e4f0" stroke="#2b2b2b" stroke-width="3"/><circle cx="130" cy="100" r="30" fill="#d4e4f0" stroke="#2b2b2b" stroke-width="3"/><circle cx="70" cy="100" r="20" fill="#87b8d4"/><circle cx="130" cy="100" r="20" fill="#87b8d4"/><rect x="90" y="90" width="20" height="20" fill="#2b2b2b"/><path d="M 60 140 Q 100 160 140 140" stroke="#2b2b2b" stroke-width="3" fill="none"/></svg>`,
+  itinerary: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#f0ebe0"/><rect x="40" y="40" width="120" height="140" rx="6" fill="#f5f1e8" stroke="#4a5d23" stroke-width="2"/><rect x="40" y="40" width="120" height="30" rx="6" fill="#c1502e"/><line x1="60" y1="90" x2="140" y2="90" stroke="#7a7566" stroke-width="2"/><line x1="60" y1="115" x2="140" y2="115" stroke="#7a7566" stroke-width="2"/><line x1="60" y1="140" x2="120" y2="140" stroke="#7a7566" stroke-width="2"/><circle cx="55" cy="90" r="4" fill="#c1502e"/><circle cx="55" cy="115" r="4" fill="#c1502e"/><circle cx="55" cy="140" r="4" fill="#c1502e"/></svg>`,
+  guide: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><circle cx="100" cy="60" r="25" fill="#d4a574"/><path d="M 75 90 Q 100 80 125 90 L 130 160 L 70 160 Z" fill="#4a5d23"/><path d="M 130 100 L 160 80 L 170 90 L 140 110 Z" fill="#c1502e"/><line x1="160" y1="80" x2="160" y2="50" stroke="#2b2b2b" stroke-width="2"/><polygon points="160,50 180,55 160,65" fill="#c1502e"/></svg>`,
+  landscape: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><circle cx="160" cy="40" r="18" fill="#d4a574"/><path d="M 0 160 L 60 80 L 100 120 L 140 60 L 200 140 L 200 200 L 0 200 Z" fill="#4a5d23"/><path d="M 0 180 L 80 130 L 130 160 L 200 110 L 200 200 L 0 200 Z" fill="#2f3d14"/></svg>`,
+  climate: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#87b8d4"/><circle cx="70" cy="70" r="30" fill="#d4a574"/><path d="M 100 90 Q 130 60 160 90 Q 180 90 180 110 Q 180 130 160 130 L 100 130 Q 80 130 80 110 Q 80 90 100 90 Z" fill="#f5f1e8" opacity="0.9"/><line x1="120" y1="140" x2="110" y2="160" stroke="#4a5d23" stroke-width="2"/><line x1="140" y1="140" x2="130" y2="160" stroke="#4a5d23" stroke-width="2"/></svg>`,
+  remote: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><path d="M 0 150 Q 100 120 200 150 L 200 200 L 0 200 Z" fill="#4a5d23"/><rect x="80" y="100" width="40" height="40" fill="#d4a574" stroke="#8a3719" stroke-width="2"/><polygon points="75,100 100,75 125,100" fill="#c1502e" stroke="#8a3719" stroke-width="2"/><path d="M 140 80 L 160 80 M 150 70 L 150 90" stroke="#2b2b2b" stroke-width="2"/></svg>`,
+  spectacular: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#2f3d14"/><circle cx="100" cy="100" r="40" fill="#d4a574"><animate attributeName="r" values="40;45;40" dur="2s" repeatCount="indefinite"/></circle><g stroke="#d4a574" stroke-width="2"><line x1="100" y1="30" x2="100" y2="50"/><line x1="100" y1="150" x2="100" y2="170"/><line x1="30" y1="100" x2="50" y2="100"/><line x1="150" y1="100" x2="170" y2="100"/><line x1="50" y1="50" x2="65" y2="65"/><line x1="150" y1="50" x2="135" y2="65"/><line x1="50" y1="150" x2="65" y2="135"/><line x1="150" y1="150" x2="135" y2="135"/></g></svg>`,
+  unique: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#f0ebe0"/><polygon points="100,30 130,70 170,80 140,115 150,160 100,135 50,160 60,115 30,80 70,70" fill="#c1502e" stroke="#8a3719" stroke-width="2"/><circle cx="100" cy="100" r="15" fill="#d4a574" stroke="#8a3719" stroke-width="2"/></svg>`,
+  exotic: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#87b8d4"/><circle cx="160" cy="40" r="18" fill="#d4a574"/><path d="M 60 60 L 60 160 L 70 160 L 70 60 Z" fill="#4a5d23"/><path d="M 50 60 Q 65 20 80 60 Z" fill="#2d6a4f"/><path d="M 50 80 Q 20 60 40 90 Z" fill="#2d6a4f"/><path d="M 70 90 Q 100 70 80 110 Z" fill="#2d6a4f"/><path d="M 0 160 Q 100 140 200 160 L 200 200 L 0 200 Z" fill="#d4a574"/></svg>`,
+  glacier: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><path d="M 0 140 L 60 40 L 100 100 L 140 30 L 200 140 L 200 200 L 0 200 Z" fill="#f5f1e8" stroke="#87b8d4" stroke-width="2"/><path d="M 60 40 L 80 80 L 100 100" stroke="#87b8d4" stroke-width="2" fill="none"/><path d="M 140 30 L 155 80 L 170 110" stroke="#87b8d4" stroke-width="2" fill="none"/></svg>`,
+  village: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><path d="M 0 160 Q 100 140 200 160 L 200 200 L 0 200 Z" fill="#4a5d23"/><rect x="40" y="110" width="40" height="50" fill="#e8e4d8" stroke="#4a5d23" stroke-width="1.5"/><polygon points="35,110 60,85 85,110" fill="#c1502e" stroke="#8a3719" stroke-width="1.5"/><rect x="120" y="120" width="40" height="40" fill="#e8e4d8" stroke="#4a5d23" stroke-width="1.5"/><polygon points="115,120 140,100 165,120" fill="#c1502e" stroke="#8a3719" stroke-width="1.5"/></svg>`,
+  temple: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><rect x="50" y="140" width="100" height="30" fill="#7a7566"/><rect x="60" y="100" width="80" height="40" fill="#d4a574" stroke="#8a3719" stroke-width="1.5"/><rect x="70" y="70" width="60" height="30" fill="#d4a574" stroke="#8a3719" stroke-width="1.5"/><rect x="80" y="45" width="40" height="25" fill="#d4a574" stroke="#8a3719" stroke-width="1.5"/><polygon points="75,45 100,15 125,45" fill="#c1502e" stroke="#8a3719" stroke-width="2"/></svg>`,
+  crowded: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#f0ebe0"/><g fill="#4a5d23"><circle cx="40" cy="60" r="12"/><circle cx="70" cy="55" r="12"/><circle cx="100" cy="60" r="12"/><circle cx="130" cy="55" r="12"/><circle cx="160" cy="60" r="12"/><circle cx="55" cy="100" r="12"/><circle cx="85" cy="95" r="12"/><circle cx="115" cy="100" r="12"/><circle cx="145" cy="95" r="12"/><circle cx="40" cy="140" r="12"/><circle cx="70" cy="135" r="12"/><circle cx="100" cy="140" r="12"/><circle cx="130" cy="135" r="12"/><circle cx="160" cy="140" r="12"/></g></svg>`,
+  peaceful: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#d4e4f0"/><circle cx="100" cy="100" r="50" fill="none" stroke="#4a5d23" stroke-width="3"/><path d="M 60 100 Q 100 60 140 100 Q 100 140 60 100 Z" fill="#87b8d4" opacity="0.6"/><path d="M 100 50 L 100 150" stroke="#4a5d23" stroke-width="2"/><path d="M 50 100 L 150 100" stroke="#4a5d23" stroke-width="2"/></svg>`
+};
+
+// ============================================================
+// VOCABULARY — ENGLISH ONLY
+// ============================================================
+const CORE_WORDS = [
+  { word:'Destination', svgKey:'destination', structure:'The destination', sentence:'Paris is a popular tourist destination.' },
+  { word:'Attraction', svgKey:'attraction', structure:'The attraction', sentence:'The Eiffel Tower is a famous attraction.' },
+  { word:'Landmark', svgKey:'landmark', structure:'The landmark', sentence:'The Great Wall is a historic landmark.' },
+  { word:'Souvenir', svgKey:'souvenir', structure:'A souvenir', sentence:'I bought a souvenir from the market.' },
+  { word:'Accommodation', svgKey:'accommodation', structure:'The accommodation', sentence:'The hotel provides comfortable accommodation.' },
+  { word:'Resort', svgKey:'resort', structure:'A resort', sentence:'They stayed at a beach resort in Bali.' },
+  { word:'Sightseeing', svgKey:'sightseeing', structure:'Sightseeing', sentence:'We went sightseeing around the old city.' },
+  { word:'Itinerary', svgKey:'itinerary', structure:'The itinerary', sentence:'The itinerary includes three cities in five days.' },
+  { word:'Guide', svgKey:'guide', structure:'The guide', sentence:'The tour guide explained the history of the temple.' },
+  { word:'Landscape', svgKey:'landscape', structure:'The landscape', sentence:'The mountain landscape is breathtaking.' },
+  { word:'Climate', svgKey:'climate', structure:'The climate', sentence:'The climate in the desert is very dry.' },
+  { word:'Remote', svgKey:'remote', structure:'Remote', sentence:'They visited a remote village in the mountains.' },
+  { word:'Spectacular', svgKey:'spectacular', structure:'Spectacular', sentence:'The sunset over the ocean was spectacular.' },
+  { word:'Unique', svgKey:'unique', structure:'Unique', sentence:'The ice hotel is a unique place to stay.' },
+  { word:'Exotic', svgKey:'exotic', structure:'Exotic', sentence:'They explored an exotic island in the Pacific.' },
+  { word:'Glacier', svgKey:'glacier', structure:'The glacier', sentence:'The glacier is melting because of climate change.' },
+  { word:'Village', svgKey:'village', structure:'The village', sentence:'The small village is famous for its crafts.' },
+  { word:'Temple', svgKey:'temple', structure:'The temple', sentence:'We visited an ancient temple in Kyoto.' },
+  { word:'Crowded', svgKey:'crowded', structure:'Crowded', sentence:'The beach is very crowded in summer.' },
+  { word:'Peaceful', svgKey:'peaceful', structure:'Peaceful', sentence:'The countryside is peaceful and quiet.' }
+];
+
+// ============================================================
+// MATCH
+// ============================================================
+const MATCH_PAIRS = [
+  { word: 'Destination', definition: 'The place where someone is going on a trip' },
+  { word: 'Attraction', definition: 'A place or thing that people want to visit' },
+  { word: 'Landmark', definition: 'A famous building or place that helps identify a location' },
+  { word: 'Souvenir', definition: 'Something you buy to remember a trip' },
+  { word: 'Accommodation', definition: 'A place to stay, such as a hotel or hostel' },
+  { word: 'Resort', definition: 'A place where people go for holidays and relaxation' },
+  { word: 'Sightseeing', definition: 'Visiting interesting places as a tourist' },
+  { word: 'Itinerary', definition: 'A plan of a journey with places to visit' },
+  { word: 'Guide', definition: 'A person who shows tourists around' },
+  { word: 'Landscape', definition: 'The visible features of an area of land' },
+  { word: 'Climate', definition: 'The usual weather conditions in a place' },
+  { word: 'Remote', definition: 'Far away from other places and people' },
+  { word: 'Spectacular', definition: 'Very impressive and beautiful to look at' },
+  { word: 'Unique', definition: 'Being the only one of its kind' },
+  { word: 'Exotic', definition: 'Exciting and unusual because it is from a faraway place' },
+  { word: 'Glacier', definition: 'A large mass of ice that moves slowly' },
+  { word: 'Village', definition: 'A small community in the countryside' },
+  { word: 'Temple', definition: 'A building used for religious worship' },
+  { word: 'Crowded', definition: 'Full of people' },
+  { word: 'Peaceful', definition: 'Quiet and calm' }
+];
+
+// ============================================================
+// LISTEN & CLICK — 10 rounds, 6 options each (shuffled)
+// ============================================================
+const LISTEN_CLICK_POOL = [
+  { audio: 'The Eiffel Tower is a famous landmark in Paris.', correctKey: 'landmark', options: ['destination','attraction','landmark','souvenir','accommodation','resort'] },
+  { audio: 'We stayed at a beach resort in Bali.', correctKey: 'resort', options: ['destination','attraction','landmark','souvenir','accommodation','resort'] },
+  { audio: 'I bought a souvenir from the local market.', correctKey: 'souvenir', options: ['destination','attraction','landmark','souvenir','accommodation','resort'] },
+  { audio: 'The mountain landscape is breathtaking.', correctKey: 'landscape', options: ['landscape','climate','remote','spectacular','unique','exotic'] },
+  { audio: 'The climate in the desert is very dry.', correctKey: 'climate', options: ['landscape','climate','remote','spectacular','unique','exotic'] },
+  { audio: 'They visited a remote village in the mountains.', correctKey: 'remote', options: ['landscape','climate','remote','spectacular','unique','exotic'] },
+  { audio: 'The ice hotel is a unique place to stay.', correctKey: 'unique', options: ['glacier','village','temple','crowded','peaceful','unique'] },
+  { audio: 'We visited an ancient temple in Kyoto.', correctKey: 'temple', options: ['glacier','village','temple','crowded','peaceful','unique'] },
+  { audio: 'The beach is very crowded in summer.', correctKey: 'crowded', options: ['glacier','village','temple','crowded','peaceful','unique'] },
+  { audio: 'The countryside is peaceful and quiet.', correctKey: 'peaceful', options: ['glacier','village','temple','crowded','peaceful','unique'] }
+];
+
+// ============================================================
+// LISTEN & ANSWER — Options are RANDOMIZED at runtime
+// ============================================================
+const LISTEN_POOL = [
+  { context: 'TOURISM — Destinations', audio: 'Paris is a popular tourist destination in Europe.', question: 'What is Paris?', options: ['A landmark', 'A popular destination', 'A resort', 'A village'], answer: 'A popular destination' },
+  { context: 'TOURISM — Attractions', audio: 'The Eiffel Tower is a famous attraction in Paris.', question: 'What is the Eiffel Tower?', options: ['A souvenir', 'A landmark attraction', 'An accommodation', 'A climate'], answer: 'A landmark attraction' },
+  { context: 'ACCOMMODATION — Hotels', audio: 'The hotel provides comfortable accommodation for tourists.', question: 'What does the hotel provide?', options: ['Souvenirs', 'Accommodation', 'Sightseeing', 'Attractions'], answer: 'Accommodation' },
+  { context: 'TRAVEL PLANNING — Itinerary', audio: 'The itinerary includes three cities in five days.', question: 'What does the itinerary include?', options: ['Two cities', 'Three cities', 'Four cities', 'Five cities'], answer: 'Three cities' },
+  { context: 'NATURE — Landscape', audio: 'The mountain landscape is breathtaking and beautiful.', question: 'How is the mountain landscape described?', options: ['Boring', 'Breathtaking', 'Crowded', 'Remote'], answer: 'Breathtaking' },
+  { context: 'GEOGRAPHY — Climate', audio: 'The climate in the desert is very dry and hot.', question: 'What is the climate in the desert like?', options: ['Cold and wet', 'Dry and hot', 'Peaceful and quiet', 'Crowded and noisy'], answer: 'Dry and hot' },
+  { context: 'TRAVEL — Remote Places', audio: 'They visited a remote village in the mountains.', question: 'Where did they go?', options: ['A crowded city', 'A remote village', 'A beach resort', 'A famous landmark'], answer: 'A remote village' },
+  { context: 'UNUSUAL PLACES — Ice Hotel', audio: 'The ice hotel is a unique place to stay in Sweden.', question: 'What is unique about the ice hotel?', options: ['It is very crowded', 'It is made of ice', 'It is in a desert', 'It is a temple'], answer: 'It is made of ice' },
+  { context: 'CULTURE — Temples', audio: 'We visited an ancient temple in Kyoto, Japan.', question: 'What did they visit in Kyoto?', options: ['A resort', 'An ancient temple', 'A glacier', 'A village'], answer: 'An ancient temple' },
+  { context: 'TRAVEL — Crowded Places', audio: 'The beach is very crowded in summer.', question: 'When is the beach crowded?', options: ['In winter', 'In summer', 'In spring', 'In autumn'], answer: 'In summer' }
+];
+
+// ============================================================
+// FILL THE BLANK
+// ============================================================
+const FILL_BLANK = [
+  { prefix:'Paris is a popular tourist', gap:'_____', suffix:'in Europe.', options:['destination','souvenir','climate','glacier'], answer:'destination' },
+  { prefix:'The Eiffel Tower is a famous', gap:'_____', suffix:'in Paris.', options:['attraction','accommodation','itinerary','village'], answer:'attraction' },
+  { prefix:'I bought a', gap:'_____', suffix:'from the local market.', options:['souvenir','landscape','climate','resort'], answer:'souvenir' },
+  { prefix:'The hotel provides comfortable', gap:'_____', suffix:'for tourists.', options:['accommodation','sightseeing','attraction','temple'], answer:'accommodation' },
+  { prefix:'They stayed at a beach', gap:'_____', suffix:'in Bali.', options:['resort','climate','landmark','village'], answer:'resort' },
+  { prefix:'The', gap:'_____', suffix:'includes three cities in five days.', options:['itinerary','souvenir','landscape','glacier'], answer:'itinerary' },
+  { prefix:'The', gap:'_____', suffix:'explained the history of the temple.', options:['guide','climate','resort','souvenir'], answer:'guide' },
+  { prefix:'The mountain', gap:'_____', suffix:'is breathtaking.', options:['landscape','accommodation','itinerary','temple'], answer:'landscape' },
+  { prefix:'The', gap:'_____', suffix:'in the desert is very dry.', options:['climate','souvenir','village','resort'], answer:'climate' },
+  { prefix:'They visited a', gap:'_____', suffix:'village in the mountains.', options:['remote','crowded','spectacular','unique'], answer:'remote' },
+  { prefix:'The sunset over the ocean was', gap:'_____', suffix:'.', options:['spectacular','crowded','remote','peaceful'], answer:'spectacular' },
+  { prefix:'The ice hotel is a', gap:'_____', suffix:'place to stay.', options:['unique','crowded','remote','peaceful'], answer:'unique' },
+  { prefix:'They explored an', gap:'_____', suffix:'island in the Pacific.', options:['exotic','crowded','remote','peaceful'], answer:'exotic' },
+  { prefix:'The', gap:'_____', suffix:'is melting because of climate change.', options:['glacier','village','temple','resort'], answer:'glacier' },
+  { prefix:'The small', gap:'_____', suffix:'is famous for its crafts.', options:['village','glacier','climate','souvenir'], answer:'village' }
+];
+
+// ============================================================
+// SPEECH PRACTICE
+// ============================================================
+const SPEECH_PRACTICE = [
+  'Paris is a popular tourist destination in Europe.',
+  'The Eiffel Tower is a famous attraction in Paris.',
+  'The hotel provides comfortable accommodation for tourists.',
+  'The itinerary includes three cities in five days.',
+  'The mountain landscape is breathtaking and beautiful.',
+  'The climate in the desert is very dry and hot.',
+  'They visited a remote village in the mountains.',
+  'The ice hotel is a unique place to stay in Sweden.',
+  'We visited an ancient temple in Kyoto, Japan.',
+  'The beach is very crowded in summer.'
+];
+
+// ============================================================
+// READING
+// ============================================================
+const READING_PASSAGE = `Tourism is one of the largest industries in the world. Every year, millions of people travel to different destinations to experience new cultures, see famous landmarks, and enjoy beautiful landscapes. Some tourists prefer crowded cities with famous attractions like the Eiffel Tower in Paris or the Great Wall of China. Others seek peaceful and remote places, such as small villages in the mountains or exotic islands in the Pacific.
+
+Accommodation is an important part of any trip. Travelers can choose from luxury resorts, budget hotels, or even unique places like the ice hotel in Sweden. A good itinerary helps tourists plan their sightseeing and make the most of their time. Local guides can provide valuable information about the history and culture of a place.
+
+However, tourism also has negative effects. Popular destinations can become overcrowded, and natural landscapes like glaciers are threatened by climate change. Many travelers now look for sustainable ways to explore the world and protect these spectacular places for future generations.`;
+
+const READING_QUESTIONS = [
+  { q: 'What do millions of people do every year?', options: ['Stay at home', 'Travel to different destinations', 'Work in hotels', 'Study geography'], answer: 1 },
+  { q: 'What do some tourists prefer?', options: ['Crowded cities with famous attractions', 'Remote and peaceful places', 'Both A and B', 'Neither A nor B'], answer: 2 },
+  { q: 'What is an important part of any trip?', options: ['Souvenirs', 'Accommodation', 'Sightseeing', 'Climate'], answer: 1 },
+  { q: 'What can local guides provide?', options: ['Food and drinks', 'Valuable information about history and culture', 'Transportation', 'Accommodation'], answer: 1 },
+  { q: 'What negative effect does tourism have?', options: ['It makes places more beautiful', 'It can make popular destinations overcrowded', 'It reduces climate change', 'It protects glaciers'], answer: 1 }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentPhase = 1;
+let wordIndex = 0;
+let wordStep = 1;
+let wordCorrect = 0;
+let wordWrong = 0;
+let matchSelected = null;
+let matchMatched = 0;
+let matchTotal = MATCH_PAIRS.length;
+let matchScore = 0;
+let lcIndex = 0;
+let lcCorrect = 0;
+let lcWrong = 0;
+let lcAnswered = false;
+let listenIndex = 0;
+let listenCorrect = 0;
+let listenWrong = 0;
+let listenAnswered = false;
+let fbIndex = 0;
+let fbCorrect = 0;
+let fbWrong = 0;
+let fbAnswered = false;
+let spIndex = 0;
+let spCorrect = 0;
+let spWrong = 0;
+let spRecognition = null;
+let spListening = false;
+let readAnswered = {};
+let readCorrect = 0;
+
+// ============================================================
+// SPEECH SYNTHESIS
+// ============================================================
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.85;
+  u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}
+
+// ============================================================
+// SPEECH RECOGNITION
+// ============================================================
+function initRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  return rec;
+}
+
+function normalize(str) {
+  return str.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function similarity(a, b) {
+  const wa = normalize(a).split(' ').filter(Boolean);
+  const wb = normalize(b).split(' ').filter(Boolean);
+  if (wa.length === 0) return 0;
+  let matches = 0;
+  const used = new Set();
+  wa.forEach(w => {
+    for (let i=0;i<wb.length;i++){
+      if (!used.has(i) && wb[i] === w) { matches++; used.add(i); break; }
+    }
+  });
+  return matches / Math.max(wa.length, wb.length);
+}
+
+// ============================================================
+// SHUFFLE (Fisher-Yates)
+// ============================================================
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function switchPhase(n) {
+  currentPhase = n;
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.getElementById('phase' + n).classList.add('active');
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.toggle('active', +b.dataset.phase === n));
+  updateTopProgress();
+  if (n === 1) renderWordDots();
+  if (n === 2) renderMatch();
+  if (n === 3) renderListenClick();
+  if (n === 4) renderListen();
+  if (n === 5) renderFillBlank();
+  if (n === 6) renderSpeech();
+  if (n === 7) renderReading();
+  if (n === 8) renderFinal();
+}
+
+function updateTopProgress() {
+  const total = 8;
+  const done = currentPhase - 1;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('topProgress').style.width = pct + '%';
+}
+
+document.getElementById('phaseNav').addEventListener('click', e => {
+  const btn = e.target.closest('.phase-btn');
+  if (btn) switchPhase(+btn.dataset.phase);
+});
+
+// ============================================================
+// PHASE 1 — CORE WORDS (English only)
+// ============================================================
+function renderWordDots() {
+  const container = document.getElementById('wordDots');
+  container.innerHTML = '';
+  CORE_WORDS.forEach((w, i) => {
+    const d = document.createElement('div');
+    d.className = 'word-dot' + (i === wordIndex ? ' active' : '');
+    d.textContent = i + 1;
+    d.addEventListener('click', () => { wordIndex = i; wordStep = 1; renderWordStep(); renderWordDots(); });
+    container.appendChild(d);
+  });
+  renderWordStep();
+}
+
+function renderWordStep() {
+  const w = CORE_WORDS[wordIndex];
+  document.getElementById('tag1').classList.toggle('on', wordStep === 1);
+  document.getElementById('tag2').classList.toggle('on', wordStep === 2);
+  document.getElementById('tag3').classList.toggle('on', wordStep === 3);
+  document.getElementById('stepImage').innerHTML = SVG_ICONS[w.svgKey] || '';
+  let text = '';
+  let hint = '';
+  if (wordStep === 1) { text = w.word; hint = 'STEP 1 — LEARN THE WORD'; }
+  else if (wordStep === 2) { text = w.structure; hint = 'STEP 2 — STRUCTURE'; }
+  else { text = w.sentence; hint = 'STEP 3 — SENTENCE'; }
+  document.getElementById('stepHint').textContent = hint;
+  document.getElementById('stepText').textContent = text;
+  document.getElementById('prevStepBtn').disabled = (wordIndex === 0 && wordStep === 1);
+  document.getElementById('nextStepBtn').disabled = (wordIndex === CORE_WORDS.length - 1 && wordStep === 3);
+  document.getElementById('stepTranscript').textContent = '\u00A0';
+  document.getElementById('stepFeedback').textContent = '\u00A0';
+  document.getElementById('stepFeedback').className = 'sp-feedback';
+  document.getElementById('wordCorrect').textContent = wordCorrect;
+  document.getElementById('wordWrong').textContent = wordWrong;
+}
+
+document.getElementById('prevStepBtn').addEventListener('click', () => {
+  if (wordStep > 1) wordStep--;
+  else if (wordIndex > 0) { wordIndex--; wordStep = 3; }
+  renderWordStep(); renderWordDots();
+});
+
+document.getElementById('nextStepBtn').addEventListener('click', () => {
+  if (wordStep < 3) wordStep++;
+  else if (wordIndex < CORE_WORDS.length - 1) { wordIndex++; wordStep = 1; }
+  renderWordStep(); renderWordDots();
+});
+
+document.getElementById('stepSpeakBtn').addEventListener('click', () => {
+  const w = CORE_WORDS[wordIndex];
+  const txt = wordStep === 1 ? w.word : wordStep === 2 ? w.structure : w.sentence;
+  speak(txt);
+});
+
+document.getElementById('stepMicBtn').addEventListener('click', () => {
+  const w = CORE_WORDS[wordIndex];
+  const target = wordStep === 1 ? w.word : wordStep === 2 ? w.structure : w.sentence;
+  if (!spRecognition) spRecognition = initRecognition();
+  if (!spRecognition) {
+    document.getElementById('stepFeedback').textContent = 'Speech recognition not supported.';
+    document.getElementById('stepFeedback').className = 'sp-feedback bad';
+    return;
+  }
+  const btn = document.getElementById('stepMicBtn');
+  btn.classList.add('listening');
+  document.getElementById('stepFeedback').textContent = 'Listening...';
+  document.getElementById('stepFeedback').className = 'sp-feedback';
+  spRecognition.onresult = (e) => {
+    const said = e.results[0][0].transcript;
+    document.getElementById('stepTranscript').textContent = 'You said: "' + said + '"';
+    const sim = similarity(said, target);
+    if (sim >= 0.6) {
+      document.getElementById('stepFeedback').textContent = '✅ Correct! (' + Math.round(sim*100) + '%)';
+      document.getElementById('stepFeedback').className = 'sp-feedback ok';
+      wordCorrect++;
+    } else {
+      document.getElementById('stepFeedback').textContent = '❌ Try again. Expected: ' + target;
+      document.getElementById('stepFeedback').className = 'sp-feedback bad';
+      wordWrong++;
+    }
+    document.getElementById('wordCorrect').textContent = wordCorrect;
+    document.getElementById('wordWrong').textContent = wordWrong;
+    btn.classList.remove('listening');
+  };
+  spRecognition.onerror = () => { btn.classList.remove('listening'); };
+  spRecognition.onend = () => { btn.classList.remove('listening'); };
+  spRecognition.start();
+});
+
+// ============================================================
+// PHASE 2 — MATCH
+// ============================================================
+function renderMatch() {
+  const area = document.getElementById('matchArea');
+  matchSelected = null;
+  matchMatched = 0;
+  matchScore = 0;
+  const words = MATCH_PAIRS.map((p, i) => ({ text: p.word, idx: i, type: 'word' }));
+  const defs = MATCH_PAIRS.map((p, i) => ({ text: p.definition, idx: i, type: 'def' }));
+  shuffle(words); shuffle(defs);
+  area.innerHTML = '<div class="match-grid" id="matchGrid"></div><div class="match-pair-status" id="matchStatus"></div>';
+  const grid = document.getElementById('matchGrid');
+  words.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'match-item';
+    d.dataset.idx = w.idx;
+    d.dataset.type = 'word';
+    d.innerHTML = '<span class="m-icon">📌</span>' + w.text;
+    d.addEventListener('click', () => onMatchClick(d));
+    grid.appendChild(d);
+  });
+  defs.forEach(d0 => {
+    const d = document.createElement('div');
+    d.className = 'match-item def-item';
+    d.dataset.idx = d0.idx;
+    d.dataset.type = 'def';
+    d.textContent = d0.text;
+    d.addEventListener('click', () => onMatchClick(d));
+    grid.appendChild(d);
+  });
+  updateMatchProgress();
+}
+
+function onMatchClick(el) {
+  if (el.classList.contains('matched')) return;
+  if (matchSelected === el) { el.classList.remove('selected'); matchSelected = null; return; }
+  if (!matchSelected) {
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+  const a = matchSelected, b = el;
+  if (a.dataset.type === b.dataset.type) {
+    a.classList.remove('selected');
+    matchSelected = b;
+    b.classList.add('selected');
+    return;
+  }
+  if (a.dataset.idx === b.dataset.idx) {
+    a.classList.remove('selected');
+    a.classList.add('matched');
+    b.classList.add('matched');
+    matchMatched++;
+    matchScore++;
+    matchSelected = null;
+    document.getElementById('matchStatus').textContent = '✅ Correct match! (' + matchMatched + '/' + matchTotal + ')';
+    document.getElementById('matchStatus').style.color = 'var(--green-ok)';
+    updateMatchProgress();
+    if (matchMatched === matchTotal) {
+      document.getElementById('matchStatus').textContent = '🎉 All matched! Score: ' + matchScore + '/' + matchTotal;
+    }
+  } else {
+    a.classList.add('wrong-match');
+    b.classList.add('wrong-match');
+    setTimeout(() => {
+      a.classList.remove('wrong-match','selected');
+      b.classList.remove('wrong-match');
+    }, 500);
+    matchSelected = null;
+    document.getElementById('matchStatus').textContent = '❌ Not a match. Try again.';
+    document.getElementById('matchStatus').style.color = 'var(--red-bad)';
+  }
+}
+
+function updateMatchProgress() {
+  document.getElementById('matchProgress').style.width = (matchMatched / matchTotal * 100) + '%';
+}
+
+// ============================================================
+// PHASE 3 — LISTEN & CLICK (options shuffled)
+// ============================================================
+function renderListenClick() {
+  lcIndex = 0; lcCorrect = 0; lcWrong = 0; lcAnswered = false;
+  renderLCRound();
+}
+
+function renderLCRound() {
+  const panel = document.getElementById('listenClickPanel');
+  if (lcIndex >= LISTEN_CLICK_POOL.length) {
+    const pct = Math.round(lcCorrect / LISTEN_CLICK_POOL.length * 100);
+    panel.innerHTML = `<div class="lc-complete ${pct >= 80 ? 'pass' : 'fail'}">
+      <h3>${pct >= 80 ? '🎉 Section Complete!' : '📚 Keep Practicing!'}</h3>
+      <div class="score-big">${pct}%</div>
+      <div class="score-sub">${lcCorrect} correct out of ${LISTEN_CLICK_POOL.length}</div>
+      <button class="nav-btn" onclick="renderListenClick()">Restart Section</button>
+    </div>`;
+    return;
+  }
+  const r = LISTEN_CLICK_POOL[lcIndex];
+  panel.innerHTML = `<div class="lc-header">
+    <div class="lc-round">Round ${lcIndex+1} of ${LISTEN_CLICK_POOL.length}</div>
+    <div class="lc-score-box"><span class="good">✅ ${lcCorrect}</span><span class="bad">❌ ${lcWrong}</span></div>
+  </div>
+  <div class="lc-instruction">Listen and click the correct image</div>
+  <div class="lc-subinstruction">${r.audio}</div>
+  <button class="lc-big-speak pulsing" id="lcSpeakBtn">🔊</button>
+  <div class="lc-images" id="lcImages"></div>
+  <div class="lc-feedback" id="lcFeedback"></div>`;
+  document.getElementById('lcSpeakBtn').addEventListener('click', () => speak(r.audio));
+  const imgWrap = document.getElementById('lcImages');
+  const opts = shuffle([...r.options]); // shuffled
+  opts.forEach(key => {
+    const d = document.createElement('div');
+    d.className = 'lc-img-card';
+    d.dataset.key = key;
+    d.innerHTML = SVG_ICONS[key] || '';
+    d.addEventListener('click', () => onLCClick(d, r));
+    imgWrap.appendChild(d);
+  });
+}
+
+function onLCClick(el, round) {
+  if (lcAnswered) return;
+  lcAnswered = true;
+  const correct = el.dataset.key === round.correctKey;
+  if (correct) {
+    el.classList.add('correct');
+    lcCorrect++;
+    document.getElementById('lcFeedback').textContent = '✅ Correct!';
+    document.getElementById('lcFeedback').className = 'lc-feedback ok';
+  } else {
+    el.classList.add('wrong');
+    lcWrong++;
+    document.querySelectorAll('.lc-img-card').forEach(c => {
+      if (c.dataset.key === round.correctKey) c.classList.add('correct');
+    });
+    document.getElementById('lcFeedback').textContent = '❌ Wrong! The correct answer is highlighted.';
+    document.getElementById('lcFeedback').className = 'lc-feedback bad';
+  }
+  setTimeout(() => {
+    lcIndex++;
+    lcAnswered = false;
+    renderLCRound();
+  }, 1600);
+}
+
+// ============================================================
+// PHASE 4 — LISTEN & ANSWER (options shuffled at runtime)
+// ============================================================
+function renderListen() {
+  listenIndex = 0; listenCorrect = 0; listenWrong = 0; listenAnswered = false;
+  renderListenRound();
+}
+
+function renderListenRound() {
+  const panel = document.querySelector('#phase4 .listen-panel');
+  if (listenIndex >= LISTEN_POOL.length) {
+    const pct = Math.round(listenCorrect / LISTEN_POOL.length * 100);
+    panel.innerHTML = `<div class="lc-complete ${pct >= 80 ? 'pass' : 'fail'}">
+      <h3>${pct >= 80 ? '🎉 Section Complete!' : '📚 Keep Practicing!'}</h3>
+      <div class="score-big">${pct}%</div>
+      <div class="score-sub">${listenCorrect} correct out of ${LISTEN_POOL.length}</div>
+      <button class="nav-btn" onclick="renderListen()">Restart Section</button>
+    </div>`;
+    return;
+  }
+  const r = LISTEN_POOL[listenIndex];
+  panel.innerHTML = `<div class="listen-count">Round ${listenIndex+1} of ${LISTEN_POOL.length}</div>
+  <div class="context-card"><strong>${r.context}</strong>${r.audio}</div>
+  <button class="big-speak pulsing" id="bigSpeakBtn">🔊</button>
+  <div class="listen-question"><span class="q-tag">Question</span>${r.question}</div>
+  <div class="listen-options" id="listenOptions"></div>
+  <div class="listen-footer"><div class="score-pill">✅ Correct: <span id="listenCorrect">${listenCorrect}</span> &nbsp;|&nbsp; ❌ Mistakes: <span id="listenWrong">${listenWrong}</span></div></div>`;
+  document.getElementById('bigSpeakBtn').addEventListener('click', () => speak(r.audio));
+
+  // Build shuffled options while keeping track of the correct TEXT
+  const correctText = r.answer;
+  const optsWrap = document.getElementById('listenOptions');
+  const letters = ['A','B','C','D'];
+  const shuffledOptions = shuffle([...r.options]);
+  shuffledOptions.forEach((opt, i) => {
+    const d = document.createElement('div');
+    d.className = 'listen-opt';
+    d.dataset.opt = opt;
+    d.innerHTML = '<span class="lo-letter">' + letters[i] + '</span>' + opt;
+    d.addEventListener('click', () => onListenClick(d, correctText));
+    optsWrap.appendChild(d);
+  });
+  setTimeout(() => speak(r.audio), 400);
+}
+
+function onListenClick(el, correctText) {
+  if (listenAnswered) return;
+  listenAnswered = true;
+  const opts = document.querySelectorAll('.listen-opt');
+  const picked = el.dataset.opt;
+  if (picked === correctText) {
+    el.classList.add('correct');
+    listenCorrect++;
+    document.getElementById('listenCorrect').textContent = listenCorrect;
+  } else {
+    el.classList.add('wrong');
+    opts.forEach(o => {
+      if (o.dataset.opt === correctText) o.classList.add('correct');
+    });
+    listenWrong++;
+    document.getElementById('listenWrong').textContent = listenWrong;
+  }
+  setTimeout(() => {
+    listenIndex++;
+    listenAnswered = false;
+    renderListenRound();
+  }, 1600);
+}
+
+// ============================================================
+// PHASE 5 — FILL BLANK (options shuffled)
+// ============================================================
+function renderFillBlank() {
+  fbIndex = 0; fbCorrect = 0; fbWrong = 0; fbAnswered = false;
+  renderFBCard();
+}
+
+function renderFBCard() {
+  const area = document.getElementById('fbArea');
+  if (fbIndex >= FILL_BLANK.length) {
+    const pct = Math.round(fbCorrect / FILL_BLANK.length * 100);
+    area.innerHTML = `<div class="fb-card" style="text-align:center">
+      <h3 style="color:var(--forest-dark)">${pct >= 80 ? '🎉 Section Complete!' : '📚 Keep Practicing!'}</h3>
+      <div style="font-size:52px;font-weight:900;color:var(--terracotta)">${pct}%</div>
+      <p style="color:var(--muted)">${fbCorrect} correct out of ${FILL_BLANK.length}</p>
+      <button class="nav-btn" onclick="renderFillBlank()">Restart Section</button>
+    </div>`;
+    return;
+  }
+  const f = FILL_BLANK[fbIndex];
+  area.innerHTML = `<div class="fb-card">
+    <div class="fb-top"><div class="fb-num">Question ${fbIndex+1} of ${FILL_BLANK.length}</div><div class="fb-score">✅ ${fbCorrect} | ❌ ${fbWrong}</div></div>
+    <div class="fb-sentence">${f.prefix} <span class="gap">_____</span> ${f.suffix}</div>
+    <div class="fb-choices" id="fbChoices"></div>
+    <div class="fb-feedback" id="fbFeedback"></div>
+  </div>`;
+  const choices = document.getElementById('fbChoices');
+  const opts = shuffle([...f.options]);
+  opts.forEach(opt => {
+    const d = document.createElement('div');
+    d.className = 'fb-choice';
+    d.textContent = opt;
+    d.addEventListener('click', () => onFBClick(d, opt, f));
+    choices.appendChild(d);
+  });
+}
+
+function onFBClick(el, opt, round) {
+  if (fbAnswered) return;
+  fbAnswered = true;
+  if (opt === round.answer) {
+    el.classList.add('correct');
+    fbCorrect++;
+    document.getElementById('fbFeedback').textContent = '✅ Correct!';
+    document.getElementById('fbFeedback').className = 'fb-feedback ok';
+  } else {
+    el.classList.add('wrong');
+    fbWrong++;
+    document.querySelectorAll('.fb-choice').forEach(c => {
+      if (c.textContent === round.answer) c.classList.add('correct');
+    });
+    document.getElementById('fbFeedback').textContent = '❌ Wrong! The correct answer is highlighted.';
+    document.getElementById('fbFeedback').className = 'fb-feedback bad';
+  }
+  setTimeout(() => {
+    fbIndex++;
+    fbAnswered = false;
+    renderFBCard();
+  }, 1400);
+}
+
+// ============================================================
+// PHASE 6 — SPEECH PRACTICE
+// ============================================================
+function renderSpeech() {
+  spIndex = 0; spCorrect = 0; spWrong = 0;
+  renderSPCard();
+}
+
+function renderSPCard() {
+  const area = document.getElementById('spArea');
+  if (spIndex >= SPEECH_PRACTICE.length) {
+    const pct = Math.round(spCorrect / SPEECH_PRACTICE.length * 100);
+    area.innerHTML = `<div class="sp-card" style="text-align:center">
+      <h3 style="color:var(--forest-dark)">${pct >= 80 ? '🎉 Section Complete!' : '📚 Keep Practicing!'}</h3>
+      <div style="font-size:52px;font-weight:900;color:var(--terracotta)">${pct}%</div>
+      <p style="color:var(--muted)">${spCorrect} correct out of ${SPEECH_PRACTICE.length}</p>
+      <button class="nav-btn" onclick="renderSpeech()">Restart Section</button>
+    </div>`;
+    return;
+  }
+  const target = SPEECH_PRACTICE[spIndex];
+  area.innerHTML = `<div class="sp-card">
+    <div class="sp-top"><div class="sp-num">Sentence ${spIndex+1} of ${SPEECH_PRACTICE.length}</div><div class="sp-score">✅ ${spCorrect} | ❌ ${spWrong}</div></div>
+    <div class="sp-target">${target}</div>
+    <div class="sp-hint">Listen and repeat the sentence clearly.</div>
+    <div class="sp-controls">
+      <button class="speak-btn big" id="spSpeakBtn">🔊</button>
+      <button class="mic-btn" id="spMicBtn">🎙️</button>
+    </div>
+    <div class="sp-transcript" id="spTranscript">&nbsp;</div>
+    <div class="sp-feedback" id="spFeedback">&nbsp;</div>
+    <button class="sp-next" id="spNextBtn">Next →</button>
+  </div>`;
+  document.getElementById('spSpeakBtn').addEventListener('click', () => speak(target));
+  document.getElementById('spMicBtn').addEventListener('click', () => onSPMic(target));
+  document.getElementById('spNextBtn').addEventListener('click', () => {
+    spIndex++; renderSPCard();
+  });
+}
+
+function onSPMic(target) {
+  if (!spRecognition) spRecognition = initRecognition();
+  if (!spRecognition) {
+    document.getElementById('spFeedback').textContent = 'Speech recognition not supported.';
+    document.getElementById('spFeedback').className = 'sp-feedback bad';
+    return;
+  }
+  const btn = document.getElementById('spMicBtn');
+  btn.classList.add('listening');
+  document.getElementById('spFeedback').textContent = 'Listening...';
+  document.getElementById('spFeedback').className = 'sp-feedback';
+  document.getElementById('spTranscript').textContent = '\u00A0';
+  spRecognition.onresult = (e) => {
+    const said = e.results[0][0].transcript;
+    document.getElementById('spTranscript').textContent = 'You said: "' + said + '"';
+    const sim = similarity(said, target);
+    if (sim >= 0.6) {
+      document.getElementById('spFeedback').textContent = '✅ Correct! (' + Math.round(sim*100) + '%)';
+      document.getElementById('spFeedback').className = 'sp-feedback ok';
+      spCorrect++;
+    } else {
+      document.getElementById('spFeedback').textContent = '❌ Try again. Expected: ' + target;
+      document.getElementById('spFeedback').className = 'sp-feedback bad';
+      spWrong++;
+    }
+    document.getElementById('spNextBtn').classList.add('show');
+    btn.classList.remove('listening');
+  };
+  spRecognition.onerror = () => { btn.classList.remove('listening'); };
+  spRecognition.onend = () => { btn.classList.remove('listening'); };
+  spRecognition.start();
+}
+
+// ============================================================
+// PHASE 7 — READING
+// ============================================================
+function renderReading() {
+  readAnswered = {};
+  readCorrect = 0;
+  const panel = document.getElementById('readPanel');
+  let html = `<div class="read-score-bar"><span>Reading Comprehension</span><span id="readScore">Score: 0 / ${READING_QUESTIONS.length}</span></div>`;
+  html += `<div class="read-passage">${READING_PASSAGE}</div>`;
+  READING_QUESTIONS.forEach((q, i) => {
+    html += `<div class="read-q" id="rq${i}">
+      <div class="read-q-text">${i+1}. ${q.q}</div>
+      <div class="read-opts" id="ro${i}"></div>
+    </div>`;
+  });
+  html += `<div style="text-align:center;margin-top:20px"><button class="nav-btn" onclick="renderReading()">Restart Reading</button></div>`;
+  panel.innerHTML = html;
+  READING_QUESTIONS.forEach((q, i) => {
+    const wrap = document.getElementById('ro' + i);
+    q.options.forEach((opt, j) => {
+      const d = document.createElement('div');
+      d.className = 'read-opt';
+      d.textContent = opt;
+      d.addEventListener('click', () => onReadClick(i, j, d));
+      wrap.appendChild(d);
+    });
+  });
+}
+
+function onReadClick(qi, oi, el) {
+  if (readAnswered[qi]) return;
+  readAnswered[qi] = true;
+  const correct = READING_QUESTIONS[qi].answer === oi;
+  if (correct) {
+    el.classList.add('correct');
+    readCorrect++;
+  } else {
+    el.classList.add('wrong');
+    const opts = document.querySelectorAll('#ro' + qi + ' .read-opt');
+    opts[READING_QUESTIONS[qi].answer].classList.add('correct');
+  }
+  document.querySelectorAll('#ro' + qi + ' .read-opt').forEach(o => o.classList.add('disabled'));
+  document.getElementById('readScore').textContent = 'Score: ' + readCorrect + ' / ' + READING_QUESTIONS.length;
+}
+
+// ============================================================
+// PHASE 8 — FINAL
+// ============================================================
+function renderFinal() {
+  const areas = [
+    { name: 'Core Words', correct: wordCorrect, total: CORE_WORDS.length * 2 },
+    { name: 'Match', correct: matchScore, total: matchTotal },
+    { name: 'Listen & Click', correct: lcCorrect, total: LISTEN_CLICK_POOL.length },
+    { name: 'Listen & Answer', correct: listenCorrect, total: LISTEN_POOL.length },
+    { name: 'Fill Blank', correct: fbCorrect, total: FILL_BLANK.length },
+    { name: 'Speak', correct: spCorrect, total: SPEECH_PRACTICE.length },
+    { name: 'Reading', correct: readCorrect, total: READING_QUESTIONS.length }
+  ];
+  const totalCorrect = areas.reduce((s,a) => s + a.correct, 0);
+  const totalPossible = areas.reduce((s,a) => s + a.total, 0);
+  const pct = Math.round(totalCorrect / totalPossible * 100);
+  const pass = pct >= 80;
+
+  const area = document.getElementById('finalArea');
+  let html = `<div class="final-card">
+    <h3>${pass ? '🎉 Congratulations!' : '📚 Keep Practicing'}</h3>
+    <div class="final-score-big">${pct}%</div>
+    <div class="final-score-sub">${totalCorrect} correct out of ${totalPossible} total</div>
+    <div class="final-breakdown">`;
+  areas.forEach(a => {
+    const p = Math.round(a.correct / a.total * 100);
+    html += `<div class="fb-row"><div class="fb-label">${a.name}</div><div class="fb-bar-outer"><div class="fb-bar-inner" style="width:${p}%"></div></div><div class="fb-val">${p}%</div></div>`;
+  });
+  html += `</div>
+    <div class="final-message ${pass ? 'pass' : 'fail'}">
+      ${pass ? '✅ You passed Unit 3 — Unusual Places! Excellent work.' : '❌ You need 80% to pass. Review the sections and try again.'}
+    </div>
+    <button class="restart-btn" onclick="restartAll()">Restart All</button>
+  </div>`;
+  area.innerHTML = html;
+}
+
+function restartAll() {
+  wordIndex = 0; wordStep = 1; wordCorrect = 0; wordWrong = 0;
+  matchScore = 0; matchMatched = 0;
+  lcIndex = 0; lcCorrect = 0; lcWrong = 0; lcAnswered = false;
+  listenIndex = 0; listenCorrect = 0; listenWrong = 0; listenAnswered = false;
+  fbIndex = 0; fbCorrect = 0; fbWrong = 0; fbAnswered = false;
+  spIndex = 0; spCorrect = 0; spWrong = 0;
+  readAnswered = {}; readCorrect = 0;
+  switchPhase(1);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  switchPhase(1);
+  updateTopProgress();
+});
+</script>
+</body>
+</html>
